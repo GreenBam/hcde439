@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>WenYan's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <h1>WenYan's Assignment 5!</h1>
+    <div class="header">
+      <p>Here is all the documentation for assignment 5!</p>
+    </div>
+      <div class="grid">
+      <div class="part">
+          <h2>Image of Schematic</h2>
+          <img src="A6_schem.png"/>
+        <p>The schematic is composed of an LED with a resistor and a joystick connected to the arduino. The LED is connected to pin ~5 with a calculated resistor of 125 ohms (as R = 5V/0.04A). The joystick is connected to pin A0 for input for the x values, A1 for input for the y values, and is connected to 5V for the power.</p>
+      </div>
+      <div class="part">
+          <h2>Image of Circuit</h2>
+          <img src="A5.jpeg"/>
+        <p>A 220 ohm resistor was used as the kit provided did not have a resistor of 125 ohms and 220 ohms was the closet one. </p>
+      </div>
+      <div class="part">
+          <h2>Gif of Circuit</h2>
+          <img src="A5.gif"/>
+      </div>
+    </div>
+        <div>
+          <h2>Arduino Code</h2>
+          <br/>
+          <code>
+            <pre>
+// set the pin for the led
+const int ledPin = 5;
+
+//code to run once the arduino is booted up
+void setup(){
+  //set up the serial communication at 9600
+  Serial.begin(9600);
+  //set up pin as an output
+  pinMode(ledPin, OUTPUT);
+}
+
+//code to run over and over again after set up
+void loop(){
+  //read if there is serial data sent from the web
+  if (Serial.available() > 0) {
+    //read in the data from the web, will be from a range of 0 - 255 (math is done in javascript to be within this range)
+    int inByte = Serial.read();
+    //use the data to set the led brightness
+    analogWrite(ledPin, inByte); 
+  // if there isn't any data from the web - or when it the website is closed
+  } else {
+    //set the pin to off
+    analogWrite(ledPin, 0);
+  }
+  // read in the data from the VRx of the joystick and send that data to web/serial, range from 0 - 1023 as this is the range of the joystick 
+  Serial.print(analogRead(A0));
+  // adds comma to information set to data to seperate the x and y
+  Serial.print(",");
+  // read in the data from the VRy of the joystick and send that data to web, range from 0 - 1023 as this is the range of the joystick 
+  Serial.println(analogRead(A1));
+  // delay the next loop for data
+  delay(50);
+}
+            </pre>
+          </code>
+      </div>
+    </div>
+    <div>  
+          <h2>JS Code</h2>
+           <code>
+            <pre>
+//serial write rate
+const BAUD_RATE = 9600;
+
+//establish port and connectBtn variables for connecting arduino
+let port, connectBtn;
+//establish brightness variable - set to 0 by default;
+let brightness = 0;
+
+function setup() {
+  setupSerial();
+  createCanvas(windowWidth, windowHeight);
+
+  textFont("system-ui", 24);
+  textStyle(BOLD);
+  textAlign(CENTER, CENTER);
+}
+
+function draw() {
+  const portIsOpen = checkPort();
+  if (!portIsOpen) return;
+
+  // Read the Arduino's echo
+  let str = port.readUntil("\n");
+  if (str.length == 0) return; // If we didn't read anything, return.
+
+  //splits the string sent by arduino by , into an array 
+  let arr = str.trim().split(","); 
+  //gets the x value from the array / from arduino (first value)
+  let x = map(Number(arr[0]), 0, 1023, 0, windowWidth);
+  //gets the y value from the array / from arduino (second value)
+  let y = map(Number(arr[1]), 0, 1023, 0, windowHeight);
+  //calculates the max distance possible between the mouse and ball/joystick value (values of window minus one since mouse max x and y are one less than max of width and height)
+  let max_distance = Math.sqrt(Math.abs(windowWidth - 1), 2) + Math.sqrt(Math.abs(windowHeight - 1), 2);
+  //calculate the distance between mouse and joystick/ball - uses pythagoras theorem to do so 
+  let distance = Math.sqrt(Math.abs(x - mouseX), 2) + Math.sqrt(Math.abs(y - mouseY), 2);
+
+  //let brightness =  Math.round(map(distance, 0, max_distance, 0, 255));
+  //scales the distance to be within analog range but flipped as the closer (value to 0) is brighter (to 255) and farther is dimmer (to 0)
+  let brightness =  Math.abs(Math.round(map(distance, 0, max_distance, 0, 255)) - 255);
+  //let brightness = Math.round(map(x, 0, windowWidth, 0, 255 / 2)) + Math.floor(map(y, 0, windowHeight, 0, 255 / 2));
+  //brightness = constrain(val, 0, 255);
+
+  //Colors background - more red as the brightness goes up
+  background(brightness, 0, 0);
+  //draws the circle - diameter of 5 
+  circle(x, y, 10);
+  //text is white
+  fill(255);
+  //write the brightness to the serial / arduino
+  port.write([brightness]);
+  //writes the brightness to the website centered on the screen
+  text("Brightness: " + brightness, windowWidth / 2, windowHeight / 2 - 40);
+  //text("x" + x + "y" + y, windowWidth / 2, windowHeight / 2 - 60);
+
+  //writes the distance rounded to two decimal spaces between the mouse location and the ball below the brightness
+  text("distance " + distance.toFixed(2), windowWidth / 2, windowHeight / 2 - 80);
+  //writes our statement of how to change brightness on web page slightly betlow the distance statement
+  text("Move mouse or joystick closer to each other raise the brightness ", windowWidth / 2, windowHeight / 2 + 40);
+  //text("mousex " + mouseX + "mousey " + mouseY, windowWidth / 2, windowHeight / 2 + 60);
+
+
+}
+
+// --- Serial helpers ---
+
+function setupSerial() {
+  port = createSerial();
+
+  let usedPorts = usedSerialPorts();
+  if (usedPorts.length > 0) {
+    port.open(usedPorts[0], BAUD_RATE);
+  }
+
+  connectBtn = createButton("Connect to Arduino");
+  connectBtn.position(5, 5);
+  connectBtn.mouseClicked(onConnectButtonClicked);
+}
+
+function checkPort() {
+  if (!port.opened()) {
+    connectBtn.html("Connect to Arduino");
+    background("gray");
+    return false;
+  } else {
+    connectBtn.html("Disconnect");
+    return true;
+  }
+}
+
+function onConnectButtonClicked() {
+  if (!port.opened()) {
+    port.open(BAUD_RATE);
+  } else {
+    port.close();
+  }
+}
+            </pre>
+           </code>
+    </div>
+  </body>
+</html>

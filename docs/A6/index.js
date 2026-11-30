@@ -1,8 +1,10 @@
+//serial write rate
 const BAUD_RATE = 9600;
 
+//establish port and connectBtn variables for connecting arduino
 let port, connectBtn;
+//establish brightness variable - set to 0 by default;
 let brightness = 0;
-let direction = 0;
 
 function setup() {
   setupSerial();
@@ -21,33 +23,42 @@ function draw() {
   let str = port.readUntil("\n");
   if (str.length == 0) return; // If we didn't read anything, return.
 
+  //splits the string sent by arduino by , into an array 
   let arr = str.trim().split(","); 
+  //gets the x value from the array / from arduino (first value)
   let x = map(Number(arr[0]), 0, 1023, 0, windowWidth);
+  //gets the y value from the array / from arduino (second value)
   let y = map(Number(arr[1]), 0, 1023, 0, windowHeight);
+  //calculates the max distance possible between the mouse and ball/joystick value (values of window minus one since mouse max x and y are one less than max of width and height)
+  let max_distance = Math.sqrt(Math.abs(windowWidth - 1), 2) + Math.sqrt(Math.abs(windowHeight - 1), 2);
+  //calculate the distance between mouse and joystick/ball - uses pythagoras theorem to do so 
+  let distance = Math.sqrt(Math.abs(x - mouseX), 2) + Math.sqrt(Math.abs(y - mouseY), 2);
 
-  let brightness = Math.abs(Math.round(map(x, 0, windowWidth, 0, 255 / 2)) + Math.floor(map(y, 0, windowHeight, 0, 255 / 2)) - direction);
+  //let brightness =  Math.round(map(distance, 0, max_distance, 0, 255));
+  //scales the distance to be within analog range but flipped as the closer (value to 0) is a brighter (to 255) and farther is dimmer (to 0)
+  let brightness =  Math.abs(Math.round(map(distance, 0, max_distance, 0, 255)) - 255);
+  //let brightness = Math.round(map(x, 0, windowWidth, 0, 255 / 2)) + Math.floor(map(y, 0, windowHeight, 0, 255 / 2));
   //brightness = constrain(val, 0, 255);
 
-  // Draw the UI — background gets redder with brightness
+  //Colors background - more red as the brightness goes up
   background(brightness, 0, 0);
-  circle(x, y, 25);
+  //draws the circle - diameter of 5 
+  circle(x, y, 10);
+  //text is white
   fill(255);
-  port.write([Math.abs(brightness - direction)]);
+  //write the brightness to the serial / arduino
+  port.write([brightness]);
+  //writes the brightness to the website centered on the screen
   text("Brightness: " + brightness, windowWidth / 2, windowHeight / 2 - 40);
-  text("Move the joystick left/right and up/down to change brightness", windowWidth / 2, windowHeight / 2 + 40);
+  //text("x" + x + "y" + y, windowWidth / 2, windowHeight / 2 - 60);
 
-}
+  //writes the distance rounded to two decimal spaces between the mouse location and the ball below the brightness
+  text("distance " + distance.toFixed(2), windowWidth / 2, windowHeight / 2 - 80);
+  //writes our statement of how to change brightness on web page slightly betlow the distance statement
+  text("Move mouse or joystick closer to each other raise the brightness ", windowWidth / 2, windowHeight / 2 + 40);
+  //text("mousex " + mouseX + "mousey " + mouseY, windowWidth / 2, windowHeight / 2 + 60);
 
-function checkFlipButton() {
 
-}
-
-function onConnectButtonClicked() {
-  if (direction == 0) {
-    direction = 255;
-  } else {
-    direction = 0;
-  }
 }
 
 // --- Serial helpers ---
