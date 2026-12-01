@@ -17,20 +17,21 @@
       <div class="part">
           <h2>Image of Schematic</h2>
           <img src="A6_schem.png"/>
-        <p>The schematic is composed of an LED with a resistor and a joystick connected to the arduino. The LED is connected to pin ~5 with a calculated resistor of 125 ohms (as R = 5V/0.04A). The joystick is connected to pin A0 for input for the x values, A1 for input for the y values, and is connected to 5V for the power.</p>
+        <p>The schematic is composed of a red LED with a resistor and a joystick connected to the arduino. The LED is connected to pin ~5 with a calculated resistor of 125 ohms (as R = 5V/0.04A). The joystick is connected to pin A0 for input for the x values, A1 for input for the y values, and is connected to 5V for the power.</p>
       </div>
       <div class="part">
           <h2>Image of Circuit</h2>
-          <img src="A5.jpeg"/>
+          <img src="A6Cir.png"/>
         <p>A 220 ohm resistor was used as the kit provided did not have a resistor of 125 ohms and 220 ohms was the closet one. </p>
       </div>
       <div class="part">
           <h2>Gif of Circuit</h2>
-          <img src="A5.gif"/>
+          <img src="A6.gif"/>
       </div>
     </div>
         <div>
           <h2><a href="https://github.com/GreenBam/hcde439/blob/main/docs/A6/index.html">Link for index.html for webpage</a></h2>
+          <p>The code for the html is largely unchanged from the examples given</p>
       </div>
         <div>
           <h2>Arduino Code</h2>
@@ -78,7 +79,7 @@ void loop(){
           <h2>JS Code</h2>
            <code>
             <pre>
-//serial write rate
+//sets baud rate - same as arduino
 const BAUD_RATE = 9600;
 
 //establish port and connectBtn variables for connecting arduino
@@ -86,12 +87,18 @@ let port, connectBtn;
 //establish brightness variable - set to 0 by default;
 let brightness = 0;
 
+//code to run once
 function setup() {
+  //calls function to setup serial connection
   setupSerial();
+  //creates a canvas the size of the window to draw on
   createCanvas(windowWidth, windowHeight);
 
+  //set text font and size
   textFont("system-ui", 24);
+  //change the boldness of the text to bold
   textStyle(BOLD);
+  //ensures that text alignment is center
   textAlign(CENTER, CENTER);
 }
 
@@ -142,35 +149,55 @@ function draw() {
 }
 
 // --- Serial helpers ---
-
+//dunction to set up serial
 function setupSerial() {
+  //create a serial object called port
   port = createSerial();
 
+  //check if ports used previously
   let usedPorts = usedSerialPorts();
+  // check if there is a previously used port
   if (usedPorts.length > 0) {
+    //open the previous port, i.e the first one
     port.open(usedPorts[0], BAUD_RATE);
   }
 
+  //create a connect button
   connectBtn = createButton("Connect to Arduino");
+  //placement of connect button
   connectBtn.position(5, 5);
+  //when the button is clicked go to the function onConnectButtonClicked
   connectBtn.mouseClicked(onConnectButtonClicked);
 }
 
+//function for checking the port
 function checkPort() {
+  //if the port isn't opened
   if (!port.opened()) {
+    //set the text of the button to "connect to arduino"
     connectBtn.html("Connect to Arduino");
+    //background of canvas is set to gray 
     background("gray");
+    //return false (i.e no open port)
     return false;
+    // if port if opened
   } else {
+    //set the text of button to "disconnect"
     connectBtn.html("Disconnect");
+    //return of function is set to true
     return true;
   }
 }
 
+//function for when the button is clicked
 function onConnectButtonClicked() {
+  //if the port isn't opned
   if (!port.opened()) {
+    //open the port with the set baud rate
     port.open(BAUD_RATE);
+    //if it open
   } else {
+    //close the port
     port.close();
   }
 }

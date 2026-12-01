@@ -1,4 +1,4 @@
-//serial write rate
+//sets baud rate - same as arduino
 const BAUD_RATE = 9600;
 
 //establish port and connectBtn variables for connecting arduino
@@ -63,7 +63,9 @@ function draw() {
 
 // --- Serial helpers ---
 
+//function to help set up serial connection
 function setupSerial() {
+  //
   port = createSerial();
 
   let usedPorts = usedSerialPorts();
