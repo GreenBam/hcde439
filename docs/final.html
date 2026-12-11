@@ -20,9 +20,10 @@
 It takes the temperature via a thermistor and displays a temperature range set by a potentiometer on an LCD screen. In response to the temperature being out of range, a servo motor will move a “plant” attachment wilts to the left if it’s too cold and to the right if it’s too warm.
  </p>
 </br>
-      <p>I wanted to create something that would be useful for me. One persistent issue is the temperature in apartment as I tend to forget to turn the heating on. Early on when I had first moved into my apartment, I once left my apartment for a weekend and came back to my dish soap partially solidified/frozen -- did not know that could happen. Since then I have amassed a collection of plants that cannot deal with low temperatures. 
+      <p>I wanted to create something that would be useful for me. One persistent issue is the temperature in apartment as I tend to forget to turn the heating on. Early on when I had first moved into my apartment, I once left my apartment for a weekend and came back to my dish soap partially solidified/frozen - did not know that could happen. Since then, I have amassed a collection of plants that cannot deal with low temperatures. 
         I got the idea for creating a temperature trackers as my apartment is heated with radiators I need to turn on manually without anything to see the current temperature. </p>
         <div>
+        </br>
           <h2>Technical Implementation</h2>
            <h3>Bill of materials</h3>
             <ul>
@@ -40,13 +41,14 @@ It takes the temperature via a thermistor and displays a temperature range set b
               <li>LCD Screen</li>
               <li>Potentiometer</li>
               <li>Thermistor</li>
+              <li>Power source for arduino</li>
             </ul>
-            <p>Note: You can skip the prototype shield and just use a breadboard - it was used to condense down the amount of wires used and to downsize the overall project from a regular sized breadboard</p>
+            <p>Note: You can skip the prototype shield and just use a breadboard - it was used to condense down the amount of wires used and to downsize the overall project from a regular sized breadboard. The 1k resistors were used to have a set brightness for the lcd screen, use other resistors or a potentiometer if needed</p>
           <h3>Schematic</h3>
           <figure>
           <p><img src="FinalSchematic.png"
             width="400px">
-          <figcaption>All of the ground and power wires were plugged into the prototype shield to keep all of the wires together and organized</figcaption>
+          <figcaption>Note: All of the ground and power wires were plugged into the prototype shield to keep all of the wires together and organized</figcaption>
           </p>
         </figure>
         <h3>Wiring</h3>
@@ -57,6 +59,7 @@ It takes the temperature via a thermistor and displays a temperature range set b
           <figcaption>Note: Pre-cut wires were used (mainly for potentiometer and thermistor) where possible to save space and to keep the mini breadboard in place. The servo motor is placed upsidedown to keep it from hitting the surronding wires when it moves.</figcaption>
           </p>
         </figure>
+      </br>
           <h3>Arduino Code</h3>
           <p>Notes: The positioning of the center and the numbers used in maps (180, 90) are specifically for where the servo motor is placed within my enclosure - you will have to play around with positioning to how it look within yours. The range of the temperatures set is from 0 to 100, with the range being 20 as this is a typical range for plants. Being 20 degrees out of range means the plant is "dead" and stops moving further - change it to your liking. Celcius and Kelvin are also calculated so the unit can be changed to those if needed</p>
           <br/>
@@ -81,8 +84,9 @@ LiquidCrystal  lcd(7, 8, 9, 10, 11, 12);
 void setup() {
   //screen is 16 wide and two rows
   lcd.begin(16, 2);
-  //servo is 
+  //servo is attached to pin 6
   myservo.attach(6);
+  //serial was used for debugging but has been commented out since positions were found
   //Serial.begin(9600);
 }
 
@@ -141,8 +145,9 @@ void loop() {
 
     //debugging serial prints
     //Serial.print("current cold position:");
+    //position for plant
     //Serial.println(pos);
- // too warm
+ // temp too warm
   } else if (tempF > upperRange) {
     //map the temperature to the range of the higher range  to higher range temp + 20 degrees to the center to right-most postion (90)
     pos = map(tempF, upperRange, upperRange + 20, center, 90);
@@ -152,6 +157,7 @@ void loop() {
     myservo.write(pos);
     //debugging serial prints
     //Serial.print("current hot position:");
+    //position for plant
     //Serial.println(pos);
   //in range temperature
   } else {
@@ -168,12 +174,20 @@ void loop() {
     </div>
     <div>  
         <h2>Process</h2>
-        <p>For projects in my HCDE classes, I like to create something more creative or visually interesting so I wanted a somewhat fun way to make this temperature indicator with the two outputs required for this project. I also wanted it to be something that was not too complicated given the small time frame and with the workload from the rest of my classes.
-          I knew I wanted to include an lcd screen to display the temperature. For the second output, I wanted to do something interesting or fun to indicate the temperature was out of range and eventually the idea came to me to have a plant that will wilt when the temperature is out of range.
+        <p>For projects in my HCDE classes, I like to create something more creative or visually interesting so I wanted a somewhat fun way to make this temperature indicator with the two outputs required for this project. I also wanted it to be something that was not too complicated given the short time frame and with the workload from the rest of my classes.
+          I knew I wanted to include an lcd screen to display the temperature. For the second output, I wanted to do something interesting or fun to indicate the temperature was out of range and eventually the idea came to me to have a plant that would wilt when the temperature is out of range.
         </br></br>
           I knew from my idea, it was going to be a straightforward build since most of the components were wired straight 
           to the arduino and I had done some research into lcd screens before I settled on using it to ensure it was did not require 
           a ton of finetunning to get right.
+      </br> </br>
+            <figure>
+          <div class="images"><img src="sketches.png"></div>
+            <p>
+          <figcaption class="image-text">Sketches</figcaption>
+          </p>
+        </figure>
+          My sketches gave me a good idea of how I needed to design and place everything within the project. I wanted it to look similar to a planter.
       </br> </br>
               To tackle the challenge of the project, I broke into steps: 
         <ol>
@@ -187,11 +201,11 @@ void loop() {
           <div class="images"><img src="lcd.png">
             <img src="bread.png" ></div>
             <p>
-          <figcaption></figcaption>
+          <figcaption class="image-text">Testing LCD + Everything wired together on breadboard</figcaption>
           </p>
         </figure>
-I started by ensuring that I could get each of my components running independently. I looked up tutorials for the lcd screen and the thermistor since I had not used these before and I could not find the datasheet for the specific thermistor and needed a way to calculate the temperature. I already had an idea of how I needed to code each of the components together so coding the arduino did not take long. I did research into 
-the ideal temperatures for the plants within my apartment, which typically was 60 - 80 degrees farenheit, and going out of that range by around 20 degrees would most likely kill the plant. This meant I needed to get the servo motor to start moving within this 20 degree out of range and using map functions.
+I started by ensuring that I could get each of my components running independently. I looked up tutorials for the lcd screen and the thermistor since I had not used these before and I could not find the datasheet for the specific thermistor and needed a way to calculate the temperature. I eventually found a tutorial using the same kit for thermistor and based it off of that, which required a 10k resistor. I checked the calculations with a thermometer I had from home to check the calcuations were correct. I set the lcd screens with set brightnesses with 1k resistors. I already had an idea of how I needed to code each of the components together so coding the arduino did not take long. I did research into 
+the ideal temperatures for the plants within my apartment, which typically was 60 - 80 degrees farenheit, and going out of that range by around 20 degrees would most likely kill the plant. This meant I needed to get the servo motor to start moving within this 20 degree out of range and using map functions for this to calculate the positioning.
       </br> </br> 
             <figure>
           <div class="images"><img src="shield.png">        </div>
@@ -199,7 +213,7 @@ the ideal temperatures for the plants within my apartment, which typically was 6
           <figcaption class="image-text">Everything put onto the prototype shield</figcaption>
           </p>
         </figure>
-      After learning about the prototype shield and the mini breadboard, I decided to pivot and use them instead to downsize the project since I wanted to create something smaller to fit my desk. This unknowingly brought the biggest challenge since it meant I needed to cram everything into a smaller container. Wires also take up more space than I anticipated.
+      After learning about the prototype shield and the mini breadboard, I decided to pivot and use it instead to downsize the project since I wanted to create something smaller to fit my desk. This unknowingly brought the biggest challenge since it meant I needed to cram everything into a smaller container. Wires take up more space than I anticipated.
       I was able to use pre-cut wires, which thankfully cut down the number of wires needed, saved space, and helped to fix the mini breadboard in place.
             </br> </br>
                         <figure>
@@ -208,8 +222,8 @@ the ideal temperatures for the plants within my apartment, which typically was 6
           <figcaption class="image-text">Front and side view</figcaption>
           </p>
         </figure>
-      Also I was reminded why I dislike cutting cardboard since I needed to create precise holes for the potentiometer and the plugs on the side of the arduino. Since the potentiometer was set into the breadboard affixed to the arduino, I couldn't make the enclosure too tall to ensure that the potentiometer was twistable with a 
-      lid on. The wires from the lcd screen did come out to be slightly taller than the enclosure when bent at an angle so the lid did not lay flush but this could be mitigated by taping the lid shut. I did not tape the lid to access the wiring for demoing purposes as I needed to use ice to cool the thermistor and to make any needed adjustments.
+      Over the course of the project, I was reminded why I dislike cutting cardboard since I needed to create precise holes for the potentiometer and the plugs on the side of the arduino. Since the potentiometer was set into the breadboard affixed to the arduino, I couldn't make the enclosure too tall to ensure that the potentiometer was twistable with a 
+      lid on. The wires from the lcd screen did come out to be slightly taller than the enclosure when bent at an angle so the lid did not lay flush. This could be mitigated by taping the lid shut. I did not tape the lid to access the wiring as I needed to use ice to cool the thermistor for demoing and to make any needed adjustments.
                       </br> </br>
       <div class="images" ><img src="top.png" > <img src="withlid.png" ></div>
             <p>
@@ -223,7 +237,7 @@ the ideal temperatures for the plants within my apartment, which typically was 6
           <figcaption class="image-text">Alocasia and baby alocasia</figcaption>
           </p>
         </figure> 
-          The last part of setting up my project was the plant attachment. I initally was going to create this out of cardboard but decided to paint it on paper since it would easier to cut out and put onto the servo. This would elevate the overall project since I was not able to get my design 3d printed within the allotted time. I based it after my alocasia black velvet, which is one of the first plants I bought (and also needs to be repotted).
+          The last part of setting up my project was the plant attachment. I initally was going to create this out of cardboard but decided to paint it on paper since it would easier to cut out and put onto the servo. This would help elevate the project since I was not able to get my design 3d printed within the allotted time. I based it after my alocasia black velvet, which is one of the first plants I bought (and also needs to be repotted).
                      </br> </br>
           <video src="lid.mov" controls="controls" muted></video>
           <span class="image-text">Video of project with a lid since the demo does not have it to show cooler temperatures with ice on the thermistor</span>
@@ -247,9 +261,28 @@ the ideal temperatures for the plants within my apartment, which typically was 6
                 Wires take up so much space. While the jumper wires had a variety of lengths, the male-female wires in the kit were not. When I was plugging everything into the 
                 prototype shield, I grew worried about how everything would fit. Eventually I was able to cram everything in it and the male-female wires are fairly stable to not get unplugged with rough handling.
             </li>
+            <li>
+              My intial design called for the servo motor being in the middle of the enclosure, but with how much space the arduino took, this did not happen. This could have been designed around in a future iteration to be more faithful to my intial sketches.
+            </li>
                         </ul>
            </li>
-
+            <li>Explore more
+            <ul>
+              <li>
+               Some times you need to explore more around and see what tools/resources are at your disposal. Finding the pre-cut wires during office hours was an important thing to find to help with the compactness of the design and I would not have found them had I not taken the time to explore around the area.
+            </li>
+                          <li>
+              One thing I should have explored into is potentiometers that could be placed away from the breadboard or use wires instead. This would have made the usability better as the potentiometer does not stick out a lot from the lid, making it hard to get a good grip to turn it.
+            </li>
+                        </ul>
+           </li>
+                       <li>Be ready to adjust anything at any time
+            <ul>
+              <li>
+                Things have the tendency to not work the first time or at random. At numerous moments, things came unplugged or came loose even though things had been fine a moment ago. This led to weird readings from the thermistor and potentiometer. No matter how good things are going, do not panic and try to figure out what had gona amiss.
+             </li>
+                        </ul>
+           </li>
             </ol>
         </p>
     </div>
