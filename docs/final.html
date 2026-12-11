@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>WenYan's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <h1>WenYan's Final project!</h1>
+    <div class="header">
+      <p>Here is all the documentation for my final project!</p>
+    </div>
+    <div>
+      <video src="final.mov" controls="controls" muted></video>
+      <h2>Overview</h2>
+      <p>Temp Bud is a temperature tracker that helps houseplant owners keep track of their home’s temperature to see if it’s within their plants’ temperature tolerance range.
+It takes the temperature via a thermistor and displays a temperature range set by a potentiometer on an LCD screen. In response to the temperature being out of range, a servo motor will move a “plant” attachment wilts to the left if it’s too cold and to the right if it’s too warm.
+ </p>
+</br>
+      <p>I wanted to create something that would be useful for me. One persistent issue is the temperature in apartment as I tend to forget to turn the heating on. Early on when I had first moved into my apartment, I once left my apartment for a weekend and came back to my dish soap partially solidified/frozen -- did not know that could happen. Since then I have amassed a collection of plants that cannot deal with low temperatures. 
+        I got the idea for creating a temperature trackers as my apartment is heated with radiators I need to turn on manually without anything to see the current temperature. </p>
+        <div>
+          <h2>Technical Implementation</h2>
+           <h3>Bill of materials</h3>
+            <ul>
+              <li>Prototype Expansion Module 
+                <ul>
+                  <li>Prototype Shield</li>
+                  <li>Mini breadboard</li>
+                </ul>
+              </li>
+              <li>Arduino + various wires</li>
+              <li>One 10k, two 1k resistors</li>
+              <li>Servo Motor</li>
+              <li>Paper Plant</li>
+              <li>Cardboard Enclosure</li>
+              <li>LCD Screen</li>
+              <li>Potentiometer</li>
+              <li>Thermistor</li>
+            </ul>
+            <p>Note: You can skip the prototype shield and just use a breadboard - it was used to condense down the amount of wires used and to downsize the overall project from a regular sized breadboard</p>
+          <h3>Schematic</h3>
+          <figure>
+          <p><img src="FinalSchematic.png"
+            width="400px">
+          <figcaption>All of the ground and power wires were plugged into the prototype shield to keep all of the wires together and organized</figcaption>
+          </p>
+        </figure>
+        <h3>Wiring</h3>
+          <figure>
+          <div class="images"><img src="wiring.png">
+            <img src="sideviewwiring.png" ></div>
+            <p>
+          <figcaption>Note: Pre-cut wires were used (mainly for potentiometer and thermistor) where possible to save space and to keep the mini breadboard in place. The servo motor is placed upsidedown to keep it from hitting the surronding wires when it moves.</figcaption>
+          </p>
+        </figure>
+          <h3>Arduino Code</h3>
+          <p>Notes: The positioning of the center and the numbers used in maps (180, 90) are specifically for where the servo motor is placed within my enclosure - you will have to play around with positioning to how it look within yours. The range of the temperatures set is from 0 to 100, with the range being 20 as this is a typical range for plants. Being 20 degrees out of range means the plant is "dead" and stops moving further - change it to your liking. Celcius and Kelvin are also calculated so the unit can be changed to those if needed</p>
+          <br/>
+          <code>
+            <pre>
+//libraries needed for components
+//lcd
+#include < LiquidCrystal.h >  
+//servo
+#include < Servo.h >
+
+//servo
+Servo myservo;
+//initial position - upright
+int pos = 135;
+//center - what is considered healthy/in-range
+int center = 135;
+//setting up pins for lcd screen
+LiquidCrystal  lcd(7, 8, 9, 10, 11, 12);
+
+
+void setup() {
+  //screen is 16 wide and two rows
+  lcd.begin(16, 2);
+  //servo is 
+  myservo.attach(6);
+  //Serial.begin(9600);
+}
+
+void loop() {
+  //get in reading from thermistor
+  int tempReading = analogRead(A0);
+  //potentiometer reading
+  int sensorValue = analogRead(A5);
+  //range of potentiometer is set to be 10 - 90 range (full range is 0 - 100)
+  sensorValue = map(sensorValue, 0, 1023, 10, 90);
+
+  //lowest possible part of range is 0
+  int lowerRange = sensorValue - 10;
+  //highest possible part of range is 100
+  int upperRange = sensorValue + 10;
+
+  //convert intial reading
+  double tempK = log(10000.0 * ((1024.0 / tempReading - 1)));
+  //convert kelvin
+  tempK = 1 / (0.001129148 + (0.000234125 + (0.0000000876741 * tempK * tempK)) * tempK);
+  //convert to celcius
+  float tempC = tempK - 273.15;
+  //convert to fahrenheit
+  float tempF = (tempC * 9.0) / 5.0 + 32.0;
+
+  // first row, first column
+  lcd.setCursor(0, 0);
+  //text for temp readings
+  lcd.print("Temp         F ");
+  //position for temperature
+  lcd.setCursor(6, 0);
+  //farenheit
+  lcd.print(tempF);
+
+  //first column, second row
+  lcd.setCursor(0, 1);
+  //range text
+  lcd.print("Range     -     ");
+  // position for lower range
+  lcd.setCursor(7, 1);
+  //lower range
+  lcd.print(lowerRange);
+  //upper range position
+  lcd.setCursor(12, 1);
+  //upper range
+  lcd.print(upperRange);
+
+  //if lower than range/ is too cold
+  if (tempF < lowerRange) {
+    //map the temperature to the range of the lower range temp - 20 degrees to the lower range to the left-most (180) position to center
+    pos = map(tempF, lowerRange - 20, lowerRange, 180, center);
+    //constrain value from center and 180
+    pos = constrain(pos, center, 180);
+    //go to position
+    myservo.write(pos);
+
+    //debugging serial prints
+    //Serial.print("current cold position:");
+    //Serial.println(pos);
+ // too warm
+  } else if (tempF > upperRange) {
+    //map the temperature to the range of the higher range  to higher range temp + 20 degrees to the center to right-most postion (90)
+    pos = map(tempF, upperRange, upperRange + 20, center, 90);
+   //constrain value from 90 and center
+    pos = constrain(pos, 90, center);
+    //go to position
+    myservo.write(pos);
+    //debugging serial prints
+    //Serial.print("current hot position:");
+    //Serial.println(pos);
+  //in range
+  } else {
+    //go to center
+    myservo.write(center);
+  }
+  
+
+}
+
+            </pre>
+          </code>
+      </div>
+    </div>
+    <div>  
+        <h2>Process</h2>
+        <p>For projects in my HCDE classes, I like to create something more creative or visually interesting so I wanted a somewhat fun way to make this temperature indicator with the two outputs required for this project. 
+          I wanted to include a visual indicator, which took the the form of the lcd for the numerical component and a servo motor for a fun visual indicator of where the temperature was.</p>
+    </div>
+  </body>
+</html>

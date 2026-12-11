@@ -71,3 +71,9 @@ h2 {
 .assignment p {
   margin-top: 0.5em;
 }
+
+.images{
+  display: flex;
+  height: 300px;
+  gap: 10px;
+}
