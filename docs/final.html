@@ -16,7 +16,7 @@
     <div>
       <video src="final.mov" controls="controls" muted></video>
       <h2>Overview</h2>
-      <p>Temp Bud is a temperature tracker that helps houseplant owners keep track of their home’s temperature to see if it’s within their plants’ temperature tolerance range.
+      <p>Temp Bud is a temperature tracker buddy that helps houseplant owners keep track of their home’s temperature to see if it’s within their plants’ temperature tolerance range.
 It takes the temperature via a thermistor and displays a temperature range set by a potentiometer on an LCD screen. In response to the temperature being out of range, a servo motor will move a “plant” attachment wilts to the left if it’s too cold and to the right if it’s too warm.
  </p>
 </br>
@@ -153,7 +153,7 @@ void loop() {
     //debugging serial prints
     //Serial.print("current hot position:");
     //Serial.println(pos);
-  //in range
+  //in range temperature
   } else {
     //go to center
     myservo.write(center);
@@ -168,8 +168,90 @@ void loop() {
     </div>
     <div>  
         <h2>Process</h2>
-        <p>For projects in my HCDE classes, I like to create something more creative or visually interesting so I wanted a somewhat fun way to make this temperature indicator with the two outputs required for this project. 
-          I wanted to include a visual indicator, which took the the form of the lcd for the numerical component and a servo motor for a fun visual indicator of where the temperature was.</p>
+        <p>For projects in my HCDE classes, I like to create something more creative or visually interesting so I wanted a somewhat fun way to make this temperature indicator with the two outputs required for this project. I also wanted it to be something that was not too complicated given the small time frame and with the workload from the rest of my classes.
+          I knew I wanted to include an lcd screen to display the temperature. For the second output, I wanted to do something interesting or fun to indicate the temperature was out of range and eventually the idea came to me to have a plant that will wilt when the temperature is out of range.
+        </br></br>
+          I knew from my idea, it was going to be a straightforward build since most of the components were wired straight 
+          to the arduino and I had done some research into lcd screens before I settled on using it to ensure it was did not require 
+          a ton of finetunning to get right.
+      </br> </br>
+              To tackle the challenge of the project, I broke into steps: 
+        <ol>
+          <li>Get each of the components working</li>
+          <li>Write the code to get the components working together</li>
+          <li>Make the enclosure</li>
+          <li>Test and debug</li>
+        </ol>
+      </br> </br>
+      <figure>
+          <div class="images"><img src="lcd.png">
+            <img src="bread.png" ></div>
+            <p>
+          <figcaption></figcaption>
+          </p>
+        </figure>
+I started by ensuring that I could get each of my components running independently. I looked up tutorials for the lcd screen and the thermistor since I had not used these before and I could not find the datasheet for the specific thermistor and needed a way to calculate the temperature. I already had an idea of how I needed to code each of the components together so coding the arduino did not take long. I did research into 
+the ideal temperatures for the plants within my apartment, which typically was 60 - 80 degrees farenheit, and going out of that range by around 20 degrees would most likely kill the plant. This meant I needed to get the servo motor to start moving within this 20 degree out of range and using map functions.
+      </br> </br> 
+            <figure>
+          <div class="images"><img src="shield.png">        </div>
+            <p>
+          <figcaption class="image-text">Everything put onto the prototype shield</figcaption>
+          </p>
+        </figure>
+      After learning about the prototype shield and the mini breadboard, I decided to pivot and use them instead to downsize the project since I wanted to create something smaller to fit my desk. This unknowingly brought the biggest challenge since it meant I needed to cram everything into a smaller container. Wires also take up more space than I anticipated.
+      I was able to use pre-cut wires, which thankfully cut down the number of wires needed, saved space, and helped to fix the mini breadboard in place.
+            </br> </br>
+                        <figure>
+          <div class="images" ><img src="front.png" ><img src="side.png"></div>
+            <p>
+          <figcaption class="image-text">Front and side view</figcaption>
+          </p>
+        </figure>
+      Also I was reminded why I dislike cutting cardboard since I needed to create precise holes for the potentiometer and the plugs on the side of the arduino. Since the potentiometer was set into the breadboard affixed to the arduino, I couldn't make the enclosure too tall to ensure that the potentiometer was twistable with a 
+      lid on. The wires from the lcd screen did come out to be slightly taller than the enclosure when bent at an angle so the lid did not lay flush but this could be mitigated by taping the lid shut. I did not tape the lid to access the wiring for demoing purposes as I needed to use ice to cool the thermistor and to make any needed adjustments.
+                      </br> </br>
+      <div class="images" ><img src="top.png" > <img src="withlid.png" ></div>
+            <p>
+          <figcaption class="image-text">Top view with and without lid</figcaption>
+          With all of the wires, there was limited space to place the servo motor. There was a gap between the wires for the lcd that was slightly off-center where it could go. I had to put the servo motor upside down to get a greater range of motion since being lower meant a smaller range that would not hit the wires. It took a lot of trial and error to find the correct range of movement for the servo.
+          I cut a slit into the lid to accommodate the servo motor. The thermistor was also placed to be underneath this slit.
+                </br> </br> 
+                           <figure>
+          <div class="images"><img src="plant.png">        </div>
+            <p>
+          <figcaption class="image-text">Alocasia and baby alocasia</figcaption>
+          </p>
+        </figure> 
+          The last part of setting up my project was the plant attachment. I initally was going to create this out of cardboard but decided to paint it on paper since it would easier to cut out and put onto the servo. This would elevate the overall project since I was not able to get my design 3d printed within the allotted time. I based it after my alocasia black velvet, which is one of the first plants I bought (and also needs to be repotted).
+                     </br> </br>
+          <video src="lid.mov" controls="controls" muted></video>
+          <span class="image-text">Video of project with a lid since the demo does not have it to show cooler temperatures with ice on the thermistor</span>
+        </p>
+        </figure>
+                  After assembling everything together, I did some more adjustments with the servo range since the plant was slightly tilted. 
+                      </br> </br>
+          <h3>Lessons learned</h3>
+          Overall, I had fun designing and creating the project. This did not come without challenges and things I would do differently with another iteration.
+          <ol>
+            <li>Always double check where things are plugged. 
+            <ul>
+              <li>
+              When replugging everything into the prototype shield from the breadboard, I messed up and it didn't work. I rechecked the wires, got it working but the backlight for the lcd didn't work and thought my misplugging early caused something to break, but I finally realized that I plugged the wire into ground and not power.
+            </li>
+                        </ul>
+           </li>
+             <li>Remember that things take up space or just think about how things are physically going to go together
+            <ul>
+              <li>
+                Wires take up so much space. While the jumper wires had a variety of lengths, the male-female wires in the kit were not. When I was plugging everything into the 
+                prototype shield, I grew worried about how everything would fit. Eventually I was able to cram everything in it and the male-female wires are fairly stable to not get unplugged with rough handling.
+            </li>
+                        </ul>
+           </li>
+
+            </ol>
+        </p>
     </div>
   </body>
 </html>
